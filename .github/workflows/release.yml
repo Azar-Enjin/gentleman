@@ -19,6 +19,8 @@ jobs:
       - if: inputs.step == 'stamp'
         run: |
           mkdir f && gh release download "v$V" -D f
-          test "$(jq -r .sha256 f/latest.json)" = "$(sha256sum "f/$(jq -r .file f/latest.json)" | cut -c1-64)"
-          cmp "f/$(jq -r .file f/latest.json)" f/Gentleman-Setup.exe
+          F="f/$(jq -r .file f/latest.json)"
+          test "$(jq -r .version f/latest.json)" = "$V"
+          test "$(jq -r .sha256 f/latest.json)" = "$(sha256sum "$F" | cut -c1-64)"
+          cp "$F" f/Gentleman-Setup.exe
           gh release upload "v$V" f/* --clobber
